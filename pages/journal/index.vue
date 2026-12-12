@@ -229,35 +229,11 @@ export default {
 			this.deleteTargetId = ''
 			this.deleteTargetTitle = ''
 			if (success) {
-				// 设置撤销定时器，3秒后执行关联同步
-				const timer = setTimeout(() => {
-					if (this.pendingDelete) {
-						if (locationId) {
-							this.journalStore.syncLocationStats(locationId)
-						}
-						this.pendingDelete = null
-					}
-				}, 3000)
-		onThumbError(journal) {
-			// 图片加载失败时仅记录失败状态，不修改 store 中的持久化数据
-			this.brokenThumbs = { ...this.brokenThumbs, [journal.id]: true }
-		},
-		undoDelete() {
-			if (!this.pendingDelete) return
-			clearTimeout(this.pendingDelete.timer)
-			const { journal } = this.pendingDelete
-			this.journalStore.addJournal({
-				...journal,
-				id: journal.id,
-				createdAt: journal.createdAt,
-				updatedAt: journal.updatedAt
-			})
-			this.pendingDelete = null
-			uni.showToast({ title: '已撤销', icon: 'success' })
-		}
-	}
-					locationId
+				// 同步关联地点的统计数据（跨 store 同步逻辑收敛至 journalStore.syncLocationStats）
+				if (locationId) {
+					this.journalStore.syncLocationStats(locationId)
 				}
+				uni.showToast({ title: '已删除', icon: 'success' })
 			} else {
 				uni.showToast({ title: '删除失败', icon: 'none' })
 			}
